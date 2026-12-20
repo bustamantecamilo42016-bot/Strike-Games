@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRIKE GAME</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:white;font-family:Arial,sans-serif}
+header{background:#151a27;padding:17px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:25px;font-weight:900}
+.red{color:#ff354d}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;font-weight:bold}
+nav button,.secondary{background:#282f40;color:white}
+main{max-width:1050px;margin:auto;padding:20px}
+.hero{padding:40px 22px;border-radius:18px;background:linear-gradient(120deg,#39203a,#171d32,#351522);margin-bottom:30px}
+.hero h1{font-size:42px;margin:10px 0}
+.hero p{color:#ccc;line-height:1.6}
+.primary{background:#f3334b;color:white}
+section{margin-bottom:30px}
+h2{font-size:21px}
+.search{width:100%;padding:14px;background:#171d2b;border:1px solid #343c50;border-radius:9px;color:white;font-size:16px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.filters button{background:#272e40;color:white}
+.filters button.active{background:#f3334b}
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.card{background:#171d2b;border:1px solid #30384b;border-radius:12px;overflow:hidden}
+.poster{height:125px;display:flex;justify-content:center;align-items:center;font-size:55px;background:linear-gradient(135deg,#343c5c,#382039);position:relative}
+.favorite{position:absolute;right:8px;top:8px;background:#111a;color:white}
+.info{padding:12px}
+.info h3{margin:5px 0}
+.info p{font-size:12px;color:#aaa;min-height:30px}
+.info button{width:100%;margin-top:8px}
+.box{background:#171d2b;padding:20px;border-radius:12px;margin:20px 0}
+footer{text-align:center;color:#888;padding:30px;border-top:1px solid #282f40}
+#modal{display:none;position:fixed;inset:0;background:#000d;justify-content:center;align-items:center;padding:15px;z-index:5}
+.modal-content{background:#171d2b;padding:22px;border-radius:15px;width:100%;max-width:450px}
+.lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lane{padding:25px 0;background:#30394d;color:white;font-size:23px}
+.lane.hit{background:#f3334b}
+@media(min-width:650px){.games{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🎮 STRIKE <span class="red">GAME</span></div>
+<nav>
+<button onclick="show('all')">Inicio</button>
+<button onclick="show('GTA')">GTA</button>
+<button onclick="show('FNF')">FNF Mods</button>
+<button onclick="show('favorites')">❤️ Favoritos</button>
+</nav>
+</header>
+
+<main>
+
+<div class="hero">
+<div class="red">WELCOME TO THE GAME ZONE</div>
+<h1>JUEGA SIN <span class="red">LÍMITES.</span></h1>
+<p>Tu universo de videojuegos, mods y aventuras. ¡Encuentra tu próximo juego favorito!</p>
+<button class="primary" onclick="document.getElementById('catalog').scrollIntoView()">🎮 EXPLORAR JUEGOS</button>
+</div>
+
+<section>
+<h2>🔥 JUEGOS DESTACADOS</h2>
+<div class="games" id="featured"></div>
+</section>
+
+<section id="catalog">
+<h2>🔎 BUSCAR JUEGOS</h2>
+<input class="search" id="search" placeholder="Escribe el nombre de un juego..." oninput="render()">
+<div class="filters">
+<button class="active" onclick="setFilter('all',this)">Todos</button>
+<button onclick="setFilter('GTA',this)">GTA</button>
+<button onclick="setFilter('FNF',this)">FNF</button>
+<button onclick="setFilter('Otros',this)">Otros</button>
+</div>
+<h2 id="catalogTitle">🎮 CATÁLOGO DE JUEGOS</h2>
+<div class="games" id="games"></div>
+<p id="empty" style="display:none;color:#aaa">No encontramos juegos.</p>
+</section>
+
+<section class="box">
+<h2>⚡ STRIKE RHYTHM</h2>
+<p>¡Demuestra tus reflejos en nuestro minijuego musical!</p>
+<div class="lanes">
+<button class="lane" onclick="hit(0)">←</button>
+<button class="lane" onclick="hit(1)">↓</button>
+<button class="lane" onclick="hit(2)">↑</button>
+<button class="lane" onclick="hit(3)">→</button>
+</div>
+<p>Puntos: <span id="score">0</span></p>
+<button class="primary" onclick="startGame()">EMPEZAR A JUGAR</button>
+<p id="status">¡Pulsa empezar!</p>
+</section>
+
+<section class="box">
+<h2>⭐ MIS FAVORITOS</h2>
+<p>Guarda tus juegos preferidos con el corazón ❤️.</p>
+<button class="secondary" onclick="show('favorites')">Ver favoritos</button>
+</section>
+
+</main>
+
+<footer>
+<h2>STRIKE <span class="red">GAME</span></h2>
+JUEGA • DESCUBRE • DIVIÉRTETE
+<p>Portal gamer independiente.</p>
+</footer>
+
+<div id="modal">
+<div class="modal-content">
+<button onclick="closeModal()" style="float:right">✖</button>
+<h2 id="modalTitle"></h2>
+<p id="modalDesc"></p>
+<a id="modalLink" class="primary" style="display:block;text-align:center;padding:12px;border-radius:8px" target="_blank" rel="noopener">ABRIR JUEGO ↗</a>
+</div>
+</div>
+
+<script>
+const games=[
+{id:1,name:"GTA San Andreas",cat:"GTA",emoji:"🚘",desc:"Explora San Andreas y vive aventuras.",url:"https://www.rockstargames.com/games/sanandreas"},
+{id:2,name:"Friday Night Funkin'",cat:"FNF",emoji:"🎤",desc:"¡Batallas musicales al ritmo!",url:"https://www.newgrounds.com/portal/view/770371"},
+{id:3,name:"FNF Whitty",cat:"FNF",emoji:"💣",desc:"Un popular mod de la comunidad.",url:"https://gamebanana.com/games/8694"},
+{id:4,name:"FNF Tricky",cat:"FNF",emoji:"🤡",desc:"Un desafiante mod musical.",url:"https://gamebanana.com/games/8694"},
+{id:5,name:"Super Mario",cat:"Otros",emoji:"🍄",desc:"Aventuras clásicas.",url:"https://www.nintendo.com/"},
+{id:6,name:"Sonic",cat:"Otros",emoji:"💨",desc:"Velocidad y diversión.",url:"https://www.sega.com/"},
+{id:7,name:"FNF Neo",cat:"FNF",emoji:"🌈",desc:"Un estilo diferente para FNF.",url:"https://gamebanana.com/games/8694"},
+{id:8,name:"GTA V",cat:"GTA",emoji:"🏙️",desc:"Explora un enorme mundo abierto.",url:"https://www.rockstargames.com/gta-v"}
+];
+
+let favorites=JSON.parse(localStorage.getItem("strikeFavorites")||"[]");
+let filter="all";
+let view="all";
+
+function card(g){
+return `<div class="card">
+<div class="poster">
+${g.emoji}
+<button class="favorite" onclick="toggleFav(${g.id})">${favorites.includes(g.id)?"❤️":"🤍"}</button>
+</div>
+<div class="info">
+<small class="red">${g.cat}</small>
+<h3>${g.name}</h3>
+<p>${g.desc}</p>
+<button class="primary" onclick="openGame(${g.id})">VER JUEGO ↗</button>
+</div></div>`;
+}
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=games.filter(g=>
+(filter==="all"||g.cat===filter)&&
+(view!=="favorites"||favorites.includes(g.id))&&
+(g.name.toLowerCase().includes(q))
+);
+document.getElementById("games").innerHTML=list.map(card).join("");
+document.getElementById("empty").style.display=list.length?"none":"block";
+document.getElementById("catalogTitle").textContent=view==="favorites"?"❤️ MIS FAVORITOS":"🎮 CATÁLOGO DE JUEGOS";
+}
+
+function show(v){
+view=v;
+filter="all";
+document.getElementById("search").value="";
+render();
+document.getElementById("catalog").scrollIntoView({behavior:"smooth"});
+}
+
+function setFilter(v,btn){
+filter=v;
+view="all";
+document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+render();
+}
+
+function toggleFav(id){
+favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+localStorage.setItem("strikeFavorites",JSON.stringify(favorites));
+render();
+document.getElementById("featured").innerHTML=games.slice(0,4).map(card).join("");
+}
+
+function openGame(id){
+let g=games.find(x=>x.id===id);
+document.getElementById("modalTitle").textContent=g.emoji+" "+g.name;
+document.getElementById("modalDesc").textContent=g.desc+" Visita la página del juego para acceder a su contenido.";
+document.getElementById("modalLink").href=g.url;
+document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+let score=0,active=-1,playing=false,timer;
+
+function next(){
+active=Math.floor(Math.random()*4);
+document.querySelectorAll(".lane").forEach((b,i)=>b.classList.toggle("hit",i===active));
+}
+
+function hit(i){
+if(!playing)return;
+if(i===active){
+score+=10;
+document.getElementById("score").textContent=score;
+next();
+}else{
+document.getElementById("status").textContent="¡Inténtalo otra vez!";
+}
+}
+
+function startGame(){
+clearInterval(timer);
+score=0;
+playing=true;
+document.getElementById("score").textContent=0;
+document.getElementById("status").textContent="¡A jugar! Tienes 30 segundos.";
+next();
+let time=30;
+timer=setInterval(()=>{
+time--;
+if(time<=0){
+clearInterval(timer);
+playing=false;
+document.getElementById("status").textContent="¡Terminaste! Puntuación: "+score;
+document.querySelectorAll(".lane").forEach(b=>b.classList.remove("hit"));
+}else{
+document.getElementById("status").textContent="Tiempo: "+time+" segundos";
+}
+},1000);
+}
+
+document.addEventListener("keydown",e=>{
+const keys={"ArrowLeft":0,"ArrowDown":1,"ArrowUp":2,"ArrowRight":3};
+if(keys[e.key]!==undefined)hit(keys[e.key]);
+});
+
+document.getElementById("featured").innerHTML=games.slice(0,4).map(card).join("");
+render();
+</script>
+
+</body>
+</html>
