@@ -49,7 +49,6 @@ footer{text-align:center;color:#888;padding:30px;border-top:1px solid #282f40}
 <div class="logo">🎮 STRIKE <span class="red">GAME</span></div>
 <nav>
 <button onclick="show('all')">Inicio</button>
-<button onclick="show('GTA')">GTA</button>
 <button onclick="show('FNF')">FNF Mods</button>
 <button onclick="show('favorites')">❤️ Favoritos</button>
 </nav>
@@ -71,12 +70,11 @@ footer{text-align:center;color:#888;padding:30px;border-top:1px solid #282f40}
 
 <section id="catalog">
 <h2>🔎 BUSCAR JUEGOS</h2>
-<input class="search" id="search" placeholder="Escribe el nombre de un juego..." oninput="render()">
+<input class="search" id="search" placeholder="Busca por juego o personaje..." oninput="render()">
 <div class="filters">
-<button class="active" onclick="setFilter('all',this)">Todos</button>
-<button onclick="setFilter('GTA',this)">GTA</button>
-<button onclick="setFilter('FNF',this)">FNF</button>
-<button onclick="setFilter('Otros',this)">Otros</button>
+<button class="active" data-filter="all" onclick="setFilter(this)">Todos</button>
+<button data-filter="FNF" onclick="setFilter(this)">FNF</button>
+<button data-filter="Otros" onclick="setFilter(this)">Otros</button>
 </div>
 <h2 id="catalogTitle">🎮 CATÁLOGO DE JUEGOS</h2>
 <div class="games" id="games"></div>
@@ -122,14 +120,17 @@ JUEGA • DESCUBRE • DIVIÉRTETE
 
 <script>
 const games=[
-{id:1,name:"GTA San Andreas",cat:"GTA",emoji:"🚘",desc:"Explora San Andreas y vive aventuras.",url:"https://www.rockstargames.com/games/sanandreas"},
 {id:2,name:"Friday Night Funkin'",cat:"FNF",emoji:"🎤",desc:"¡Batallas musicales al ritmo!",url:"https://www.newgrounds.com/portal/view/770371"},
+{id:9,name:"FNF vs. Huggy Wuggy: Redux",cat:"FNF",emoji:"🧸",desc:"Enfréntate a Huggy Wuggy en un duelo musical inspirado en Poppy Playtime.",url:"https://gamebanana.com/mods/665728"},
 {id:3,name:"FNF Whitty",cat:"FNF",emoji:"💣",desc:"Un popular mod de la comunidad.",url:"https://gamebanana.com/games/8694"},
 {id:4,name:"FNF Tricky",cat:"FNF",emoji:"🤡",desc:"Un desafiante mod musical.",url:"https://gamebanana.com/games/8694"},
 {id:5,name:"Super Mario",cat:"Otros",emoji:"🍄",desc:"Aventuras clásicas.",url:"https://www.nintendo.com/"},
 {id:6,name:"Sonic",cat:"Otros",emoji:"💨",desc:"Velocidad y diversión.",url:"https://www.sega.com/"},
 {id:7,name:"FNF Neo",cat:"FNF",emoji:"🌈",desc:"Un estilo diferente para FNF.",url:"https://gamebanana.com/games/8694"},
-{id:8,name:"GTA V",cat:"GTA",emoji:"🏙️",desc:"Explora un enorme mundo abierto.",url:"https://www.rockstargames.com/gta-v"}
+{id:10,name:"FNF vs. Hex",cat:"FNF",emoji:"🤖",desc:"Sigue el ritmo en un duelo contra el robot Hex.",url:"https://gamebanana.com/mods/44225"},
+{id:11,name:"FNF vs. Garcello",cat:"FNF",emoji:"🎶",desc:"Juega la semana completa de Smoke 'Em Out Struggle.",url:"https://gamebanana.com/mods/166531"},
+{id:12,name:"FNF Indie Cross",cat:"FNF",emoji:"🕹️",desc:"Desafía a Cuphead, Sans y Bendy en un cruce de mundos indie.",url:"https://gamejolt.com/games/indiecross/643540"},
+{id:13,name:"Poppy Playtime: Capítulo 1",cat:"Otros",emoji:"🧩",desc:"Explora la fábrica de juguetes y escapa de Huggy Wuggy.",url:"https://poppyplaytime.com/pages/chapter-1-a-tight-squeeze"}
 ];
 
 let favorites=JSON.parse(localStorage.getItem("strikeFavorites")||"[]");
@@ -151,12 +152,13 @@ ${g.emoji}
 }
 
 function render(){
-let q=document.getElementById("search").value.toLowerCase();
+let q=document.getElementById("search").value.trim().toLowerCase();
 let list=games.filter(g=>
 (filter==="all"||g.cat===filter)&&
 (view!=="favorites"||favorites.includes(g.id))&&
-(g.name.toLowerCase().includes(q))
+(g.name.toLowerCase().includes(q)||g.desc.toLowerCase().includes(q))
 );
+document.querySelectorAll(".filters button").forEach(button=>button.classList.toggle("active",button.dataset.filter===filter));
 document.getElementById("games").innerHTML=list.map(card).join("");
 document.getElementById("empty").style.display=list.length?"none":"block";
 document.getElementById("catalogTitle").textContent=view==="favorites"?"❤️ MIS FAVORITOS":"🎮 CATÁLOGO DE JUEGOS";
@@ -164,17 +166,15 @@ document.getElementById("catalogTitle").textContent=view==="favorites"?"❤️ M
 
 function show(v){
 view=v;
-filter="all";
+filter=v==="FNF"?v:"all";
 document.getElementById("search").value="";
 render();
 document.getElementById("catalog").scrollIntoView({behavior:"smooth"});
 }
 
-function setFilter(v,btn){
-filter=v;
+function setFilter(button){
+filter=button.dataset.filter;
 view="all";
-document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
-btn.classList.add("active");
 render();
 }
 
