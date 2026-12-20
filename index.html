@@ -1,4 +1,4 @@
-
+<div id="welcome">
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -246,4 +246,36 @@ render();
 </script>
 
 </body>
+<div id="welcome">
+  <h1>🎮 STRIKE GAMES</h1>
+  <p>JUEGA SIN LÍMITES</p>
+  <p>Cargando juegos...</p>
+</div>
+
+<style>
+#welcome {
+  position: fixed;
+  inset: 0;
+  background: #090b12;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+  font-family: Arial, sans-serif;
+}
+#welcome h1 {
+  font-size: 32px;
+}
+</style>
+
+<script>
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    document.getElementById("welcome").style.display = "none";
+  }, 2000);
+});
+</script>
 </html>
+</script>
